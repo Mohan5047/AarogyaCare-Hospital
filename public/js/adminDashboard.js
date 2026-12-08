@@ -6,11 +6,24 @@ let adminFilters = {
   date: ''
 };
 
+let adminDoctorsCache = [];
+
 async function loadAdminDashboard() {
   await Promise.all([
     loadAdminStats(),
-    loadAdminAppointments()
+    loadAdminAppointments(),
+    loadAdminDoctorsTable(),
+    loadAdminDepartmentsTable()
   ]);
+}
+
+function switchAdminSubtab(subtab) {
+  document.querySelectorAll('.admin-subtab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.subtab === subtab);
+  });
+  document.querySelectorAll('.admin-subpane').forEach(pane => {
+    pane.classList.toggle('active', pane.id === `admin-subpane-${subtab}`);
+  });
 }
 
 // Fetch KPI metrics
@@ -218,13 +231,27 @@ function exportAdminTable() {
   }
 }
 
+// Helper to ensure departments are loaded
+async function ensureAdminDepartments() {
+  if (!AppState.departments || AppState.departments.length === 0) {
+    try {
+      const res = await fetch('/api/departments');
+      const data = await res.json();
+      if (data.success) AppState.departments = data.data;
+    } catch (e) {
+      console.error('Failed to fetch departments:', e);
+    }
+  }
+  return AppState.departments || [];
+}
+
 // Modal: Add New Doctor
-function openAddDoctorModal() {
-  // Populate departments select
+async function openAddDoctorModal() {
+  const depts = await ensureAdminDepartments();
   const select = document.getElementById('new-doc-dept');
-  if (select && AppState.departments.length > 0) {
+  if (select) {
     select.innerHTML = '<option value="">-- Select Department --</option>';
-    AppState.departments.forEach(d => {
+    depts.forEach(d => {
       select.innerHTML += `<option value="${d.id}">${d.name}</option>`;
     });
   }
@@ -248,6 +275,7 @@ async function submitNewDoctor(e) {
   const available_days = document.getElementById('new-doc-days').value.trim();
   const time_start = document.getElementById('new-doc-start').value;
   const time_end = document.getElementById('new-doc-end').value;
+  const opd_room = document.getElementById('new-doc-room')?.value.trim() || 'Block A - Room 110';
   const email = document.getElementById('new-doc-email').value.trim();
   const phone = document.getElementById('new-doc-phone').value.trim();
 
@@ -266,6 +294,7 @@ async function submitNewDoctor(e) {
     available_days: available_days || 'Mon, Tue, Wed, Thu, Fri',
     time_start: time_start || '09:00',
     time_end: time_end || '17:00',
+    opd_room,
     email,
     phone
   };
@@ -282,11 +311,221 @@ async function submitNewDoctor(e) {
       showToast('New Doctor successfully added!', 'success');
       closeAddDoctorModal();
       loadAdminStats();
+      loadAdminDoctorsTable();
       loadDoctorsView();
     } else {
       showToast(data.message || 'Failed to add doctor', 'error');
     }
   } catch (err) {
     showToast('Network error while saving doctor', 'error');
+  }
+}
+
+// ==================== MANAGE DOCTORS & SCHEDULES ====================
+async function loadAdminDoctorsTable() {
+  const tbody = document.getElementById('admin-doctors-tbody');
+  if (!tbody) return;
+
+  try {
+    const res = await fetch('/api/doctors');
+    const data = await res.json();
+    if (!data.success) return;
+
+    adminDoctorsCache = data.data || [];
+    if (adminDoctorsCache.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:2rem;">No doctors registered.</td></tr>';
+      return;
+    }
+
+    const currency = AppState?.settings?.currency_symbol || '₹';
+    tbody.innerHTML = adminDoctorsCache.map(doc => `
+      <tr>
+        <td>
+          <strong>${doc.name}</strong><br>
+          <small style="color: var(--text-muted);">${doc.qualification}</small>
+        </td>
+        <td>
+          <strong>${doc.department_name}</strong><br>
+          <small style="color: var(--primary);">${doc.specialty}</small>
+        </td>
+        <td>
+          <span class="doc-room-tag" style="margin:0;">${doc.opd_room || `Block A - Room 10${doc.id}`}</span>
+        </td>
+        <td>
+          <div style="font-size:0.84rem; font-weight:600;">${doc.available_days}</div>
+          <small style="color: var(--secondary);">${doc.time_start} – ${doc.time_end}</small>
+        </td>
+        <td><strong>${currency}${doc.fee}</strong></td>
+        <td>
+          <div style="display:flex; gap:0.45rem;">
+            <button class="btn-table-edit" onclick="openEditDoctorModal(${doc.id})">✏️ Edit</button>
+            <button class="btn-cancel-appt" style="padding:0.25rem 0.6rem; font-size:0.78rem;" onclick="deleteDoctorRecord(${doc.id}, '${doc.name.replace(/'/g, "\\'")}')">Remove</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--danger); padding:2rem;">Failed to load doctors table.</td></tr>';
+  }
+}
+
+async function openEditDoctorModal(doctorId) {
+  const doc = adminDoctorsCache.find(d => d.id === doctorId);
+  if (!doc) {
+    showToast('Doctor record not found', 'error');
+    return;
+  }
+
+  const depts = await ensureAdminDepartments();
+  const select = document.getElementById('edit-doc-dept');
+  if (select) {
+    select.innerHTML = '';
+    depts.forEach(d => {
+      select.innerHTML += `<option value="${d.id}" ${d.id == doc.department_id ? 'selected' : ''}>${d.name}</option>`;
+    });
+  }
+
+  document.getElementById('edit-doc-id').value = doc.id;
+  document.getElementById('edit-doc-name').value = doc.name;
+  document.getElementById('edit-doc-specialty').value = doc.specialty;
+  document.getElementById('edit-doc-qual').value = doc.qualification;
+  document.getElementById('edit-doc-exp').value = doc.experience_years;
+  document.getElementById('edit-doc-fee').value = doc.fee;
+  document.getElementById('edit-doc-days').value = doc.available_days;
+  document.getElementById('edit-doc-start').value = doc.time_start;
+  document.getElementById('edit-doc-end').value = doc.time_end;
+  document.getElementById('edit-doc-room').value = doc.opd_room || `Block A - Room 10${doc.id}`;
+  document.getElementById('edit-doc-email').value = doc.email || '';
+  document.getElementById('edit-doc-phone').value = doc.phone || '';
+
+  document.getElementById('edit-doctor-modal').classList.add('active');
+}
+
+function closeEditDoctorModal() {
+  document.getElementById('edit-doctor-modal').classList.remove('active');
+}
+
+async function submitEditDoctor(e) {
+  e.preventDefault();
+  const id = document.getElementById('edit-doc-id').value;
+  const payload = {
+    name: document.getElementById('edit-doc-name').value.trim(),
+    department_id: parseInt(document.getElementById('edit-doc-dept').value, 10),
+    specialty: document.getElementById('edit-doc-specialty').value.trim(),
+    qualification: document.getElementById('edit-doc-qual').value.trim(),
+    experience_years: parseInt(document.getElementById('edit-doc-exp').value, 10),
+    fee: parseFloat(document.getElementById('edit-doc-fee').value),
+    available_days: document.getElementById('edit-doc-days').value.trim(),
+    time_start: document.getElementById('edit-doc-start').value,
+    time_end: document.getElementById('edit-doc-end').value,
+    opd_room: document.getElementById('edit-doc-room').value.trim(),
+    email: document.getElementById('edit-doc-email').value.trim(),
+    phone: document.getElementById('edit-doc-phone').value.trim()
+  };
+
+  try {
+    const res = await fetch(`/api/doctors/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast('Doctor profile & fee updated!', 'success');
+      closeEditDoctorModal();
+      loadAdminDoctorsTable();
+      loadAdminAppointments();
+      loadDoctorsView();
+    } else {
+      showToast(data.message || 'Failed to update doctor', 'error');
+    }
+  } catch (err) {
+    showToast('Network error while updating doctor', 'error');
+  }
+}
+
+async function deleteDoctorRecord(id, name) {
+  if (!confirm(`Remove ${name} from the hospital specialist directory? This will also remove linked appointments.`)) {
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/doctors/${id}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (data.success) {
+      showToast(data.message || 'Doctor removed', 'info');
+      loadAdminStats();
+      loadAdminDoctorsTable();
+      loadAdminAppointments();
+      loadDoctorsView();
+    } else {
+      showToast(data.message || 'Failed to remove doctor', 'error');
+    }
+  } catch (err) {
+    showToast('Network error while removing doctor', 'error');
+  }
+}
+
+// ==================== MANAGE DEPARTMENTS ====================
+async function loadAdminDepartmentsTable() {
+  const tbody = document.getElementById('admin-departments-tbody');
+  if (!tbody) return;
+
+  try {
+    const res = await fetch('/api/departments');
+    const data = await res.json();
+    if (!data.success) return;
+
+    AppState.departments = data.data || [];
+    tbody.innerHTML = AppState.departments.map(dept => `
+      <tr>
+        <td><strong>#${dept.id}</strong></td>
+        <td><strong style="color: var(--primary-dark);">${dept.name}</strong></td>
+        <td><small style="color: var(--text-muted);">${dept.description || ''}</small></td>
+        <td><span class="status-badge status-confirmed">${dept.doctor_count || 0} Doctors</span></td>
+      </tr>
+    `).join('');
+  } catch (err) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--danger); padding:2rem;">Failed to load departments.</td></tr>';
+  }
+}
+
+function openAddDepartmentModal() {
+  document.getElementById('add-dept-modal').classList.add('active');
+}
+
+function closeAddDepartmentModal() {
+  document.getElementById('add-dept-modal').classList.remove('active');
+  document.getElementById('add-dept-form').reset();
+}
+
+async function submitNewDepartment(e) {
+  e.preventDefault();
+  const name = document.getElementById('new-dept-name').value.trim();
+  const description = document.getElementById('new-dept-desc').value.trim();
+
+  if (!name) {
+    showToast('Please enter a department name', 'error');
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/departments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, description })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast(`Department "${name}" added!`, 'success');
+      closeAddDepartmentModal();
+      loadAdminStats();
+      loadAdminDepartmentsTable();
+      loadDoctorsView();
+    } else {
+      showToast(data.message || 'Failed to add department', 'error');
+    }
+  } catch (err) {
+    showToast('Network error while adding department', 'error');
   }
 }

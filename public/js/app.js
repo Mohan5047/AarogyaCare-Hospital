@@ -4,6 +4,7 @@ const AppState = {
   activeTab: 'home',
   departments: [],
   doctors: [],
+  settings: {},
   selectedDoctor: null,
   selectedDate: null,
   selectedSlot: null
@@ -55,6 +56,8 @@ function switchTab(tabId) {
     initBookingWizard();
   } else if (tabId === 'admin') {
     loadAdminDashboard();
+  } else if (tabId === 'settings' && typeof loadHospitalSettings === 'function') {
+    loadHospitalSettings(true);
   }
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -148,13 +151,27 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Load initial home stats & all Indian states
+  // Load initial home stats, settings & all Indian states
   loadHomeStats();
   loadHomeStates();
 
-  // Splash Screen Transition: Display logo & name, then smoothly reveal home page
   const splash = document.getElementById('splash-screen');
-  if (splash) {
+  if (typeof loadHospitalSettings === 'function') {
+    loadHospitalSettings(true).then((settings) => {
+      if (!splash) return;
+      const showSplash = settings?.show_splash_screen !== 'false';
+      const duration = parseInt(settings?.splash_duration_ms || '1800', 10) || 1800;
+      if (!showSplash) {
+        splash.classList.add('hidden');
+      } else {
+        setTimeout(() => {
+          splash.classList.add('hidden');
+        }, duration);
+      }
+    }).catch(() => {
+      if (splash) setTimeout(() => splash.classList.add('hidden'), 1800);
+    });
+  } else if (splash) {
     setTimeout(() => {
       splash.classList.add('hidden');
     }, 1800);

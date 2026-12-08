@@ -67,7 +67,8 @@ function renderPatientApptCard(appt) {
   if (appt.status === 'Cancelled') statusClass = 'status-cancelled';
   if (appt.status === 'Pending') statusClass = 'status-pending';
 
-  const canCancel = appt.status !== 'Cancelled' && appt.status !== 'Completed';
+  const allowPatientCancel = AppState?.settings?.allow_patient_cancellation !== 'false';
+  const canCancel = allowPatientCancel && appt.status !== 'Cancelled' && appt.status !== 'Completed';
 
   // Timeline step statuses
   const isCancelled = appt.status === 'Cancelled';
@@ -89,7 +90,7 @@ function renderPatientApptCard(appt) {
           <div>📍 <strong>State / Region:</strong> <span style="color: var(--primary-dark); font-weight: 700;">${appt.patient_state || 'Delhi (NCT)'}</span></div>
           <div>📞 <strong>Contact:</strong> ${appt.patient_phone}</div>
           <div>📋 <strong>Symptoms / Reason:</strong> ${appt.symptoms || 'General Checkup'}</div>
-          <div>🏛️ <strong>OPD Room:</strong> Block A - Room 10${appt.doctor_id || 1}</div>
+          <div>🏛️ <strong>OPD Room:</strong> ${appt.opd_room || `Block A - Room 10${appt.doctor_id || 1}`}</div>
         </div>
       </div>
 
@@ -167,8 +168,9 @@ async function cancelPatientAppointment(id, refNo) {
   }
 
   try {
-    const res = await fetch(`/api/appointments/${id}`, {
-      method: 'DELETE'
+    const res = await fetch(`/api/appointments/${id}?source=patient`, {
+      method: 'DELETE',
+      headers: { 'x-portal-source': 'patient' }
     });
     const data = await res.json();
 

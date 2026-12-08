@@ -13,15 +13,15 @@
 <body>
 
   <!-- ==================== TOP EMERGENCY & ANNOUNCEMENT BAR ==================== -->
-  <div class="top-info-bar">
+  <div class="top-info-bar" id="top-info-bar">
     <div class="top-info-container">
       <div class="top-info-left">
         <span class="top-emergency-badge">🚨 EMERGENCY</span>
         <span class="top-info-item">National Ambulance: <a href="tel:108">108</a> / <a href="tel:112">112</a></span>
-        <span class="top-info-item">GH Casualty Desk: <a href="tel:1800112999">1800-112-999</a></span>
+        <span class="top-info-item">GH Casualty Desk: <a id="top-casualty-link" href="tel:1800112999">1800-112-999</a></span>
       </div>
       <div class="top-info-right">
-        <span class="top-info-item">⏰ OPD Timings: Mon – Sat (8:00 AM – 8:00 PM)</span>
+        <span class="top-info-item" id="top-opd-timings">⏰ OPD Timings: Mon – Sat (8:00 AM – 8:00 PM)</span>
         <span class="top-info-item">🏛️ NABH Accredited • Ayushman Bharat PM-JAY Partner</span>
       </div>
     </div>
@@ -63,8 +63,8 @@
           <text x="36" y="14.5" font-size="6.5" font-weight="900" fill="#064e3b" text-anchor="middle" font-family="sans-serif">GH</text>
         </svg>
         <div class="brand-info">
-          <h1>AarogyaCare <span style="background: var(--primary); color: white; padding: 0.1rem 0.45rem; border-radius: 6px; font-size: 0.78rem; vertical-align: middle; letter-spacing: 0.05em;">GH</span></h1>
-          <span>Government & General Hospital • India</span>
+          <h1 id="nav-brand-title">AarogyaCare <span style="background: var(--primary); color: white; padding: 0.1rem 0.45rem; border-radius: 6px; font-size: 0.78rem; vertical-align: middle; letter-spacing: 0.05em;">GH</span></h1>
+          <span id="nav-brand-subtitle">Government & General Hospital • India</span>
         </div>
       </div>
 
@@ -75,6 +75,7 @@
         <li><button class="nav-btn" data-tab="doctors">GH Specialists</button></li>
         <li><button class="nav-btn" data-tab="lookup">My Bookings</button></li>
         <li><button class="nav-btn" data-tab="admin">GH Admin</button></li>
+        <li><button class="nav-btn" data-tab="settings">⚙️ Settings</button></li>
         <li><button class="nav-btn nav-cta" data-tab="booking">Book GH Appointment</button></li>
       </ul>
     </div>
@@ -86,8 +87,8 @@
     <!-- ==================== TAB 1: HOME ==================== -->
     <div id="tab-home" class="tab-pane active">
       <div class="hero">
-        <div class="hero-badge">🏥 Verified District GH Medical Network Across India</div>
-        <h1 class="hero-title">Book Doctor Consultations at AarogyaCare GH</h1>
+        <div class="hero-badge" id="hero-badge-text">🏥 Verified District GH Medical Network Across India</div>
+        <h1 class="hero-title" id="hero-title-text">Book Doctor Consultations at AarogyaCare GH</h1>
         <p class="hero-subtitle">
           Skip long GH OPD queues. Consult India's leading medical specialists from premier medical institutes (AIIMS, CMC, NIMHANS, PGIMER) at AarogyaCare Government & General Hospital (GH) with live slot availability, instant confirmation slips, and smart tracking.
         </p>
@@ -401,7 +402,7 @@
               <div class="form-group">
                 <label class="form-label" for="book-date-input">Appointment Date <span class="req">*</span></label>
                 <input type="date" id="book-date-input" class="form-input" onchange="onDateChange(this.value)" required>
-                <small style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.25rem; display: block;">
+                <small id="advance-days-hint" style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.25rem; display: block;">
                   Appointments can be booked up to 30 days in advance.
                 </small>
               </div>
@@ -510,6 +511,10 @@
               </div>
             </div>
 
+            <div id="booking-paused-banner" style="display: none; background: var(--danger-light); color: var(--danger); border: 1px solid #fecaca; padding: 0.9rem 1rem; border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 700; margin-bottom: 1rem;">
+              ⚠️ Online slot bookings are currently paused by hospital administration.
+            </div>
+
             <button type="submit" id="btn-confirm-booking" class="btn-submit-booking" disabled>
               Confirm & Book Appointment
             </button>
@@ -547,11 +552,11 @@
               </li>
               <li class="summary-item">
                 <span>Hospital Branch:</span>
-                <span>District GH Medical Campus, India</span>
+                <span id="sum-campus">District GH Medical Campus, India</span>
               </li>
               <li class="summary-item">
                 <span>GH OPD Reg Fee:</span>
-                <span style="color: var(--success); font-weight: 700;">₹0 (Free / Nil)</span>
+                <span id="sum-reg-fee" style="color: var(--success); font-weight: 700;">₹0 (Free / Nil)</span>
               </li>
             </ul>
 
@@ -592,7 +597,7 @@
           </button>
         </form>
 
-        <div style="margin-top: 0.85rem; font-size: 0.82rem; color: var(--text-muted); text-align: left; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+        <div id="quick-lookup-row" style="margin-top: 0.85rem; font-size: 0.82rem; color: var(--text-muted); text-align: left; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
           <span>💡 Quick lookup:</span>
           <button type="button" class="filter-pill" style="padding: 0.2rem 0.6rem; font-size: 0.75rem;" onclick="setLookupQuery('APT-2026-1001')">APT-2026-1001</button>
           <button type="button" class="filter-pill" style="padding: 0.2rem 0.6rem; font-size: 0.75rem;" onclick="setLookupQuery('9876543210')">9876543210</button>
@@ -610,11 +615,14 @@
       <div class="section-header">
         <div>
           <h2 class="section-title">Hospital Administration & Doctor Console</h2>
-          <p class="section-desc">Real-time patient bookings, department analytics, status management, and directory control</p>
+          <p class="section-desc">Real-time patient bookings, doctor fee/room management, departments, and status control</p>
         </div>
         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
           <button class="admin-btn-export" onclick="exportAdminTable()">
             📥 Export / Print Roster
+          </button>
+          <button class="admin-btn-export" onclick="openAddDepartmentModal()">
+            🏥 Add Department
           </button>
           <button class="btn-hero" style="font-size: 0.88rem; padding: 0.65rem 1.1rem;" onclick="openAddDoctorModal()">
             ➕ Add New Doctor
@@ -646,56 +654,456 @@
         </div>
       </div>
 
-      <!-- Filter Controls Bar -->
-      <div class="admin-filter-bar">
-        <div>
-          <input
-            type="text"
-            id="admin-search-input"
-            class="form-input"
-            placeholder="Search patient name, phone, ref, or doctor..."
-            oninput="onAdminSearchInput(this.value)"
-          >
+      <!-- Admin Management Sub-Tabs -->
+      <div class="admin-subtabs">
+        <button class="admin-subtab-btn active" data-subtab="appointments" onclick="switchAdminSubtab('appointments')">📋 Appointments Roster</button>
+        <button class="admin-subtab-btn" data-subtab="doctors" onclick="switchAdminSubtab('doctors')">👨‍⚕️ Manage Doctors & Rooms</button>
+        <button class="admin-subtab-btn" data-subtab="departments" onclick="switchAdminSubtab('departments')">🏥 Departments</button>
+      </div>
+
+      <!-- Subpane 1: Appointments Roster -->
+      <div id="admin-subpane-appointments" class="admin-subpane active">
+        <!-- Filter Controls Bar -->
+        <div class="admin-filter-bar">
+          <div>
+            <input
+              type="text"
+              id="admin-search-input"
+              class="form-input"
+              placeholder="Search patient name, phone, ref, or doctor..."
+              oninput="onAdminSearchInput(this.value)"
+            >
+          </div>
+          <div>
+            <select id="admin-status-filter" class="form-select" onchange="onAdminStatusFilter(this.value)">
+              <option value="">All Statuses</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div>
+            <input
+              type="date"
+              id="admin-date-filter"
+              class="form-input"
+              onchange="onAdminDateFilter(this.value)"
+            >
+          </div>
+          <div>
+            <button class="filter-pill" onclick="clearAdminFilters()">Reset</button>
+          </div>
         </div>
-        <div>
-          <select id="admin-status-filter" class="form-select" onchange="onAdminStatusFilter(this.value)">
-            <option value="">All Statuses</option>
-            <option value="Confirmed">Confirmed</option>
-            <option value="Completed">Completed</option>
-            <option value="Cancelled">Cancelled</option>
-          </select>
-        </div>
-        <div>
-          <input
-            type="date"
-            id="admin-date-filter"
-            class="form-input"
-            onchange="onAdminDateFilter(this.value)"
-          >
-        </div>
-        <div>
-          <button class="filter-pill" onclick="clearAdminFilters()">Reset</button>
+
+        <!-- Appointments Data Table -->
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Reference No</th>
+                <th>Patient</th>
+                <th>Doctor / Specialty</th>
+                <th>Date & Slot</th>
+                <th>Fee (₹)</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body">
+              <!-- Dynamic Table Rows -->
+            </tbody>
+          </table>
         </div>
       </div>
 
-      <!-- Appointments Data Table -->
-      <div class="table-responsive">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Reference No</th>
-              <th>Patient</th>
-              <th>Doctor / Specialty</th>
-              <th>Date & Slot</th>
-              <th>Fee (₹)</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="admin-table-body">
-            <!-- Dynamic Table Rows -->
-          </tbody>
-        </table>
+      <!-- Subpane 2: Manage Doctors & OPD Rooms -->
+      <div id="admin-subpane-doctors" class="admin-subpane">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Doctor & Qualification</th>
+                <th>Department & Specialty</th>
+                <th>OPD Room</th>
+                <th>Schedule & Hours</th>
+                <th>Fee (₹)</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-doctors-tbody">
+              <!-- Dynamic Doctor Management Rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Subpane 3: Departments -->
+      <div id="admin-subpane-departments" class="admin-subpane">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Department Name</th>
+                <th>Clinical Scope</th>
+                <th>Assigned Specialists</th>
+              </tr>
+            </thead>
+            <tbody id="admin-departments-tbody">
+              <!-- Dynamic Department Rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 6: HOSPITAL SETTINGS CONSOLE ==================== -->
+    <div id="tab-settings" class="tab-pane">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Hospital & System Settings Console</h2>
+          <p class="section-desc">Configure every hospital setting across branding, OPD scheduling, regional defaults, themes, and patient portal policies</p>
+        </div>
+      </div>
+
+      <div class="settings-actions-bar">
+        <div style="font-size: 0.88rem; color: var(--text-muted);">
+          ⚙️ Changes apply immediately across all hospital pages, consultation slips, and live API slot generation.
+        </div>
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+          <button type="button" class="filter-pill" onclick="resetAllSettings()">↺ Restore Factory Defaults</button>
+          <button type="button" class="btn-hero" style="padding: 0.7rem 1.35rem;" onclick="saveSettings('all')">💾 Save All Settings</button>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <!-- Card 1: Hospital Identity & Emergency Contacts -->
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <div class="settings-card-title">
+              <div class="settings-card-icon">🏥</div>
+              <div>
+                <h3>Identity & Emergency Contacts</h3>
+                <span>Brand title, GH tag, campus details, and toll-free helplines</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="set-hospital-name">Hospital Brand Name</label>
+              <input type="text" id="set-hospital-name" class="form-input" placeholder="AarogyaCare">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="set-hospital-badge">Hospital Code Badge</label>
+              <input type="text" id="set-hospital-badge" class="form-input" placeholder="GH">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="set-hospital-subtitle">Hospital Subtitle</label>
+            <input type="text" id="set-hospital-subtitle" class="form-input" placeholder="Government & General Hospital • India">
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="set-hero-badge">Hero Banner Badge</label>
+            <input type="text" id="set-hero-badge" class="form-input">
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="set-hero-title">Home Hero Headline</label>
+            <input type="text" id="set-hero-title" class="form-input">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="set-campus-address">Primary Campus Address</label>
+              <input type="text" id="set-campus-address" class="form-input">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="set-support-email">Helpdesk Email</label>
+              <input type="email" id="set-support-email" class="form-input">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="set-emergency-ambulance">Ambulance Emergency Numbers</label>
+              <input type="text" id="set-emergency-ambulance" class="form-input" placeholder="108 / 112">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="set-casualty-helpline">GH Casualty Helpline</label>
+              <input type="text" id="set-casualty-helpline" class="form-input" placeholder="1800-112-999">
+            </div>
+          </div>
+
+          <div class="settings-toggle-row">
+            <div class="settings-toggle-info">
+              <strong>Show Top Emergency & OPD Announcement Bar</strong>
+              <small>Display ambulance numbers and accreditation strip above navigation</small>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="set-show-emergency-bar" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-card-footer">
+            <button type="button" class="btn-book-doc" onclick="saveSettings('branding')">Save Identity Settings</button>
+          </div>
+        </div>
+
+        <!-- Card 2: OPD Scheduling & Consultation Fees -->
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <div class="settings-card-title">
+              <div class="settings-card-icon">🗓️</div>
+              <div>
+                <h3>OPD Scheduling & Fee Policy</h3>
+                <span>Live slot intervals, advance window, and OPD registration fee</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="set-opd-timings">OPD Operating Hours Text</label>
+            <input type="text" id="set-opd-timings" class="form-input" placeholder="Mon – Sat (8:00 AM – 8:00 PM)">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="set-slot-duration">Appointment Slot Duration</label>
+              <select id="set-slot-duration" class="form-select">
+                <option value="15">15 Minutes (High Throughput)</option>
+                <option value="20">20 Minutes (Standard Clinic)</option>
+                <option value="30">30 Minutes (Default OPD)</option>
+                <option value="45">45 Minutes (Specialist Review)</option>
+                <option value="60">60 Minutes (Comprehensive Care)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="set-advance-days">Advance Booking Window (Days)</label>
+              <input type="number" id="set-advance-days" class="form-input" min="1" max="180" value="30">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="set-reg-fee">GH OPD Registration Fee (₹)</label>
+              <input type="number" id="set-reg-fee" class="form-input" min="0" max="5000" value="0">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="set-arrival-buffer">Pre-Visit Arrival Notice (Minutes)</label>
+              <input type="number" id="set-arrival-buffer" class="form-input" min="5" max="60" value="15">
+            </div>
+          </div>
+
+          <div class="settings-toggle-row">
+            <div class="settings-toggle-info">
+              <strong>Online Appointment Booking Active</strong>
+              <small>Allow patients to reserve new OPD slots across all departments</small>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="set-allow-bookings" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-card-footer">
+            <button type="button" class="btn-book-doc" onclick="saveSettings('scheduling')">Save Scheduling Settings</button>
+          </div>
+        </div>
+
+        <!-- Card 3: Regional, Language & Light-Green Theme Settings -->
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <div class="settings-card-title">
+              <div class="settings-card-icon">🎨</div>
+              <div>
+                <h3>Regional, Language & Theme Preferences</h3>
+                <span>All-India state default, currency, time format, and light-green palette</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="set-default-state">Default State / Union Territory</label>
+            <select id="set-default-state" class="form-select">
+              <optgroup label="States (28)">
+                <option value="Andhra Pradesh">Andhra Pradesh</option>
+                <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                <option value="Assam">Assam</option>
+                <option value="Bihar">Bihar</option>
+                <option value="Chhattisgarh">Chhattisgarh</option>
+                <option value="Goa">Goa</option>
+                <option value="Gujarat">Gujarat</option>
+                <option value="Haryana">Haryana</option>
+                <option value="Himachal Pradesh">Himachal Pradesh</option>
+                <option value="Jharkhand">Jharkhand</option>
+                <option value="Karnataka">Karnataka</option>
+                <option value="Kerala">Kerala</option>
+                <option value="Madhya Pradesh">Madhya Pradesh</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Manipur">Manipur</option>
+                <option value="Meghalaya">Meghalaya</option>
+                <option value="Mizoram">Mizoram</option>
+                <option value="Nagaland">Nagaland</option>
+                <option value="Odisha">Odisha</option>
+                <option value="Punjab">Punjab</option>
+                <option value="Rajasthan">Rajasthan</option>
+                <option value="Sikkim">Sikkim</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Telangana">Telangana</option>
+                <option value="Tripura">Tripura</option>
+                <option value="Uttar Pradesh">Uttar Pradesh</option>
+                <option value="Uttarakhand">Uttarakhand</option>
+                <option value="West Bengal">West Bengal</option>
+              </optgroup>
+              <optgroup label="Union Territories (8)">
+                <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands</option>
+                <option value="Chandigarh">Chandigarh</option>
+                <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu</option>
+                <option value="Delhi (NCT)" selected>Delhi (NCT)</option>
+                <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                <option value="Ladakh">Ladakh</option>
+                <option value="Lakshadweep">Lakshadweep</option>
+                <option value="Puducherry">Puducherry</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="set-currency-symbol">Currency Symbol</label>
+              <select id="set-currency-symbol" class="form-select">
+                <option value="₹">₹ (Indian Rupee - INR)</option>
+                <option value="Rs. ">Rs. (Indian Rupee Text)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="set-time-format">Slot Time Format</label>
+              <select id="set-time-format" class="form-select">
+                <option value="12h">12-Hour (09:30 AM)</option>
+                <option value="24h">24-Hour (09:30 / 14:30)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="set-language-mode">Interface Language Policy</label>
+              <input type="text" id="set-language-mode" class="form-input" value="English Only" readonly>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="set-splash-duration">Startup Splash Duration</label>
+              <select id="set-splash-duration" class="form-select">
+                <option value="1000">Fast (1.0s)</option>
+                <option value="1800">Standard (1.8s)</option>
+                <option value="2500">Showcase (2.5s)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="form-label">Light-Green Theme Preset</label>
+            <input type="hidden" id="set-theme-variant" value="emerald">
+            <div class="theme-swatch-row">
+              <button type="button" class="theme-swatch selected" data-theme-choice="emerald" onclick="selectThemeSwatch('emerald')">
+                <div class="swatch-dot" style="background: #059669;"></div>
+                Emerald Mint
+              </button>
+              <button type="button" class="theme-swatch" data-theme-choice="teal" onclick="selectThemeSwatch('teal')">
+                <div class="swatch-dot" style="background: #0d9488;"></div>
+                Clinical Teal
+              </button>
+              <button type="button" class="theme-swatch" data-theme-choice="sage" onclick="selectThemeSwatch('sage')">
+                <div class="swatch-dot" style="background: #16a34a;"></div>
+                Herbal Sage
+              </button>
+            </div>
+          </div>
+
+          <div class="settings-toggle-row">
+            <div class="settings-toggle-info">
+              <strong>Show Logo Splash Screen on App Open</strong>
+              <small>Display animated hospital emblem & title before loading home screen</small>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="set-show-splash" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-card-footer">
+            <button type="button" class="btn-book-doc" onclick="saveSettings('localization')">Save Theme & Regional</button>
+          </div>
+        </div>
+
+        <!-- Card 4: Patient Portal & Official Consultation Slip -->
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <div class="settings-card-title">
+              <div class="settings-card-icon">🧾</div>
+              <div>
+                <h3>Patient Portal & Slip Settings</h3>
+                <span>Cancellation rules, validation, and printable OPD token layout</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-toggle-row">
+            <div class="settings-toggle-info">
+              <strong>Allow Patient Self-Cancellation</strong>
+              <small>Let patients cancel confirmed bookings directly inside My Bookings</small>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="set-allow-cancel" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-toggle-row">
+            <div class="settings-toggle-info">
+              <strong>Enforce 10-Digit Indian Mobile Validation</strong>
+              <small>Validate standard 10-digit Indian phone numbers in booking form</small>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="set-strict-phone" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-toggle-row">
+            <div class="settings-toggle-info">
+              <strong>Show Quick Demo Lookup Chips</strong>
+              <small>Display sample clickable Reference ID / Mobile chips in Patient Portal</small>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="set-quick-chips" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-toggle-row">
+            <div class="settings-toggle-info">
+              <strong>Print Verification Barcode on Consultation Slip</strong>
+              <small>Render barcode strip above reference number on printable OPD slip</small>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="set-slip-barcode" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="set-slip-note">Printable Slip Instructions</label>
+            <textarea id="set-slip-note" class="form-textarea" rows="3"></textarea>
+          </div>
+
+          <div class="settings-card-footer">
+            <button type="button" class="btn-book-doc" onclick="saveSettings('portal')">Save Portal & Slip Settings</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -712,7 +1120,7 @@
             <circle cx="36" cy="12" r="5" fill="#a7f3d0"/>
             <text x="36" y="14" font-size="6" font-weight="900" fill="#064e3b" text-anchor="middle" font-family="sans-serif">GH</text>
           </svg>
-          <strong style="font-size: 1.2rem; color: white;">AarogyaCare GH</strong>
+          <strong id="footer-brand-name" style="font-size: 1.2rem; color: white;">AarogyaCare GH</strong>
         </div>
         <p>
           AarogyaCare Government & General Hospital (GH) is dedicated to accessible, queue-free, and high-standard multispeciality medical consultations across all 28 States and 8 Union Territories of India.
@@ -728,22 +1136,23 @@
       <div class="footer-col">
         <h4>Quick Navigation</h4>
         <ul class="footer-links">
-          <li><a href="#" onclick="switchTab('home')">➔ Home Overview</a></li>
-          <li><a href="#" onclick="switchTab('doctors')">➔ GH Specialists Directory</a></li>
-          <li><a href="#" onclick="switchTab('booking')">➔ Book Consultation Slot</a></li>
-          <li><a href="#" onclick="switchTab('lookup')">➔ Track Patient Bookings</a></li>
-          <li><a href="#" onclick="switchTab('admin')">➔ Hospital Admin Console</a></li>
+          <li><a href="javascript:void(0)" onclick="switchTab('home')">➔ Home Overview</a></li>
+          <li><a href="javascript:void(0)" onclick="switchTab('doctors')">➔ GH Specialists Directory</a></li>
+          <li><a href="javascript:void(0)" onclick="switchTab('booking')">➔ Book Consultation Slot</a></li>
+          <li><a href="javascript:void(0)" onclick="switchTab('lookup')">➔ Track Patient Bookings</a></li>
+          <li><a href="javascript:void(0)" onclick="switchTab('admin')">➔ Hospital Admin Console</a></li>
+          <li><a href="javascript:void(0)" onclick="switchTab('settings')">➔ Hospital Settings</a></li>
         </ul>
       </div>
 
       <div class="footer-col">
         <h4>Key Specialties</h4>
         <ul class="footer-links">
-          <li><a href="#" onclick="loadDoctorsView(1); switchTab('doctors');">➔ Interventional Cardiology</a></li>
-          <li><a href="#" onclick="loadDoctorsView(2); switchTab('doctors');">➔ Neurology & Spine Care</a></li>
-          <li><a href="#" onclick="loadDoctorsView(3); switchTab('doctors');">➔ Pediatrics & Neonatology</a></li>
-          <li><a href="#" onclick="loadDoctorsView(4); switchTab('doctors');">➔ Orthopedics & Trauma</a></li>
-          <li><a href="#" onclick="loadDoctorsView(6); switchTab('doctors');">➔ General Medicine & Diabetology</a></li>
+          <li><a href="javascript:void(0)" onclick="loadDoctorsView(1); switchTab('doctors');">➔ Interventional Cardiology</a></li>
+          <li><a href="javascript:void(0)" onclick="loadDoctorsView(2); switchTab('doctors');">➔ Neurology & Spine Care</a></li>
+          <li><a href="javascript:void(0)" onclick="loadDoctorsView(3); switchTab('doctors');">➔ Pediatrics & Neonatology</a></li>
+          <li><a href="javascript:void(0)" onclick="loadDoctorsView(4); switchTab('doctors');">➔ Orthopedics & Trauma</a></li>
+          <li><a href="javascript:void(0)" onclick="loadDoctorsView(6); switchTab('doctors');">➔ General Medicine & Diabetology</a></li>
         </ul>
       </div>
 
@@ -751,19 +1160,19 @@
         <h4>Emergency & Helpdesk</h4>
         <div class="footer-contact-item">
           <span>🚨</span>
-          <div><strong>Ambulance Helpline:</strong> 108 / 112 (24x7 Free)</div>
+          <div><strong>Ambulance Helpline:</strong> <span id="footer-ambulance">108 / 112 (24x7 Free)</span></div>
         </div>
         <div class="footer-contact-item">
           <span>📞</span>
-          <div><strong>GH Trauma Desk:</strong> 1800-112-999 (Toll-Free)</div>
+          <div><strong>GH Trauma Desk:</strong> <span id="footer-casualty">1800-112-999 (Toll-Free)</span></div>
         </div>
         <div class="footer-contact-item">
           <span>✉️</span>
-          <div><strong>Support Email:</strong> appointments@aarogyacare.in</div>
+          <div><strong>Support Email:</strong> <span id="footer-email">appointments@aarogyacare.in</span></div>
         </div>
         <div class="footer-contact-item">
           <span>📍</span>
-          <div><strong>Central Campus:</strong> District GH Medical Center, India</div>
+          <div><strong>Central Campus:</strong> <span id="footer-campus">District GH Medical Center, India</span></div>
         </div>
       </div>
     </div>
@@ -801,7 +1210,7 @@
               <h2 style="color: var(--primary-dark); font-size: 1.35rem; font-weight: 800; margin: 0;">AarogyaCare GH Medical Center</h2>
             </div>
             <p style="font-size: 0.82rem; color: var(--text-muted);">Official GH Consultation Booking Slip • National Healthcare Services, India</p>
-            <div class="receipt-barcode">||| | |||| | ||||| || | |||</div>
+            <div class="receipt-barcode" id="receipt-barcode">||| | |||| | ||||| || | |||</div>
             <div class="receipt-token" id="receipt-token">APT-2026-0000</div>
             <div style="font-size: 0.76rem; color: var(--success); font-weight: 700; text-transform: uppercase;">● Guaranteed Slot Confirmed</div>
           </div>
@@ -848,7 +1257,7 @@
           </div>
         </div>
 
-        <p style="font-size: 0.82rem; color: var(--text-muted); text-align: center;">
+        <p id="receipt-footer-note" style="font-size: 0.82rem; color: var(--text-muted); text-align: center;">
           Please arrive at the hospital reception 15 minutes prior to your consultation time with this reference slip.
         </p>
       </div>
@@ -923,6 +1332,11 @@
             </div>
           </div>
 
+          <div class="form-group">
+            <label class="form-label" for="new-doc-room">OPD Room Allocation</label>
+            <input type="text" id="new-doc-room" class="form-input" value="Block A - Room 110" placeholder="e.g. Block A - Room 110">
+          </div>
+
           <div class="form-row">
             <div class="form-group">
               <label class="form-label" for="new-doc-email">Email</label>
@@ -942,11 +1356,121 @@
     </div>
   </div>
 
+  <!-- ==================== EDIT DOCTOR MODAL ==================== -->
+  <div class="modal-overlay" id="edit-doctor-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>✏️ Edit Doctor Profile & Fee</h3>
+        <button class="modal-close" onclick="closeEditDoctorModal()">&times;</button>
+      </div>
+      <form id="edit-doctor-form" onsubmit="submitEditDoctor(event)">
+        <input type="hidden" id="edit-doc-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="edit-doc-name">Doctor Full Name <span class="req">*</span></label>
+            <input type="text" id="edit-doc-name" class="form-input" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="edit-doc-dept">Department <span class="req">*</span></label>
+              <select id="edit-doc-dept" class="form-select" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-doc-specialty">Specialty <span class="req">*</span></label>
+              <input type="text" id="edit-doc-specialty" class="form-input" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="edit-doc-qual">Medical Qualifications <span class="req">*</span></label>
+              <input type="text" id="edit-doc-qual" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-doc-exp">Experience (Years) <span class="req">*</span></label>
+              <input type="number" id="edit-doc-exp" class="form-input" min="1" max="60" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="edit-doc-fee">Consultation Fee (₹) <span class="req">*</span></label>
+              <input type="number" id="edit-doc-fee" class="form-input" min="0" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-doc-room">OPD Room <span class="req">*</span></label>
+              <input type="text" id="edit-doc-room" class="form-input" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="edit-doc-days">Working Days <span class="req">*</span></label>
+            <input type="text" id="edit-doc-days" class="form-input" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="edit-doc-start">Shift Start <span class="req">*</span></label>
+              <input type="time" id="edit-doc-start" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-doc-end">Shift End <span class="req">*</span></label>
+              <input type="time" id="edit-doc-end" class="form-input" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="edit-doc-email">Email</label>
+              <input type="email" id="edit-doc-email" class="form-input">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="edit-doc-phone">Phone</label>
+              <input type="tel" id="edit-doc-phone" class="form-input">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="filter-pill" onclick="closeEditDoctorModal()">Cancel</button>
+          <button type="submit" class="btn-hero">Update Doctor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ADD DEPARTMENT MODAL ==================== -->
+  <div class="modal-overlay" id="add-dept-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>🏥 Add New Medical Department</h3>
+        <button class="modal-close" onclick="closeAddDepartmentModal()">&times;</button>
+      </div>
+      <form id="add-dept-form" onsubmit="submitNewDepartment(event)">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="new-dept-name">Department Name <span class="req">*</span></label>
+            <input type="text" id="new-dept-name" class="form-input" placeholder="e.g. ENT & Audiology" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="new-dept-desc">Clinical Scope & Services</label>
+            <textarea id="new-dept-desc" class="form-textarea" rows="3" placeholder="Describe consultations, diagnostics, and procedures offered..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="filter-pill" onclick="closeAddDepartmentModal()">Cancel</button>
+          <button type="submit" class="btn-hero">Create Department</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification Container -->
   <div class="toast-container" id="toast-container"></div>
 
   <!-- Client JavaScript Modules -->
   <script src="js/app.js"></script>
+  <script src="js/settings.js"></script>
   <script src="js/booking.js"></script>
   <script src="js/patientPortal.js"></script>
   <script src="js/adminDashboard.js"></script>

@@ -60,10 +60,16 @@ async function loadDepartmentsDropdown() {
   }
 }
 
-// Setup Date Picker to restrict to today and next 30 days
+// Setup Date Picker to restrict to today and configured advance booking window
 function setupDatePicker() {
   const dateInput = document.getElementById('book-date-input');
   if (!dateInput) return;
+
+  const advanceDays = parseInt(AppState?.settings?.advance_booking_days || '30', 10) || 30;
+  const hintEl = document.getElementById('advance-days-hint');
+  if (hintEl) {
+    hintEl.textContent = `Appointments can be booked up to ${advanceDays} days in advance.`;
+  }
 
   const today = new Date();
   const yyyy = today.getFullYear();
@@ -71,8 +77,8 @@ function setupDatePicker() {
   const dd = String(today.getDate()).padStart(2, '0');
   const minDate = `${yyyy}-${mm}-${dd}`;
 
-  // Max date is 30 days from now
-  const maxDateObj = new Date(today.getTime() + 30 * 24 * 60 * 60 * 1000);
+  // Max date from configured advance booking days
+  const maxDateObj = new Date(today.getTime() + advanceDays * 24 * 60 * 60 * 1000);
   const maxYear = maxDateObj.getFullYear();
   const maxMm = String(maxDateObj.getMonth() + 1).padStart(2, '0');
   const maxDd = String(maxDateObj.getDate()).padStart(2, '0');
@@ -238,16 +244,25 @@ function updateSummaryCard() {
   const slotEl = document.getElementById('sum-slot');
   const stateEl = document.getElementById('sum-state');
   const feeEl = document.getElementById('sum-fee');
+  const regFeeEl = document.getElementById('sum-reg-fee');
   const submitBtn = document.getElementById('btn-confirm-booking');
+
+  const currency = AppState?.settings?.currency_symbol || '₹';
+  const regFee = parseFloat(AppState?.settings?.opd_registration_fee || '0') || 0;
+  const bookingsAllowed = AppState?.settings?.allow_bookings !== 'false';
+
+  if (regFeeEl) {
+    regFeeEl.textContent = regFee === 0 ? `${currency}0 (Free / Nil)` : `${currency}${regFee}`;
+  }
 
   if (bookingData.doctorObj) {
     docNameEl.textContent = bookingData.doctorObj.name;
     deptNameEl.textContent = bookingData.doctorObj.department_name;
-    feeEl.textContent = `₹${bookingData.doctorObj.fee}`;
+    feeEl.textContent = `${currency}${Number(bookingData.doctorObj.fee) + regFee}`;
   } else {
     docNameEl.textContent = 'Not selected';
     deptNameEl.textContent = 'Not selected';
-    feeEl.textContent = '₹0';
+    feeEl.textContent = `${currency}${regFee}`;
   }
 
   dateEl.textContent = bookingData.date || 'Not selected';
@@ -255,11 +270,11 @@ function updateSummaryCard() {
 
   const stateSelect = document.getElementById('patient-state');
   if (stateEl && stateSelect) {
-    stateEl.textContent = stateSelect.value || 'Delhi (NCT)';
+    stateEl.textContent = stateSelect.value || AppState?.settings?.default_state || 'Delhi (NCT)';
   }
 
   // Check if can submit
-  const isValid = bookingData.doctorId && bookingData.date && bookingData.timeSlot;
+  const isValid = bookingsAllowed && bookingData.doctorId && bookingData.date && bookingData.timeSlot;
   if (submitBtn) {
     submitBtn.disabled = !isValid;
   }
@@ -361,13 +376,24 @@ function showConfirmationModal(appointment) {
 
   const roomEl = document.getElementById('receipt-room');
   if (roomEl) {
-    roomEl.textContent = `Block A - Room 10${appointment.doctor_id || 1}`;
+    roomEl.textContent = appointment.opd_room || `Block A - Room 10${appointment.doctor_id || 1}`;
   }
 
+  const currency = AppState?.settings?.currency_symbol || '₹';
+  const regFee = parseFloat(AppState?.settings?.opd_registration_fee || '0') || 0;
   document.getElementById('receipt-date-time').textContent = `${appointment.appointment_date} at ${appointment.appointment_time}`;
   document.getElementById('receipt-symptoms').textContent = appointment.symptoms || 'General Consultation';
-  document.getElementById('receipt-fee').textContent = `₹${appointment.fee}`;
+  document.getElementById('receipt-fee').textContent = `${currency}${Number(appointment.fee) + regFee}`;
   document.getElementById('receipt-status').textContent = appointment.status;
+
+  const barcodeEl = document.getElementById('receipt-barcode');
+  if (barcodeEl) {
+    barcodeEl.style.display = AppState?.settings?.show_slip_barcode === 'false' ? 'none' : 'block';
+  }
+  const noteEl = document.getElementById('receipt-footer-note');
+  if (noteEl && AppState?.settings?.slip_footer_note) {
+    noteEl.textContent = AppState.settings.slip_footer_note;
+  }
 
   modal.classList.add('active');
 }
@@ -443,7 +469,7 @@ function renderDoctorCards(doctorsList) {
           <span><strong>Timings:</strong> ${doc.time_start} - ${doc.time_end}</span>
         </div>
         <div>
-          <span class="doc-room-tag">🏛️ OPD Block A • Room 10${doc.id}</span>
+          <span class="doc-room-tag">🏛️ ${doc.opd_room || `Block A • Room 10${doc.id}`}</span>
         </div>
       </div>
       <div class="doctor-footer">
