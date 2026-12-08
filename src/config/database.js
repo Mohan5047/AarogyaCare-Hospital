@@ -1,9 +1,10 @@
 const { DatabaseSync } = require('node:sqlite');
 const path = require('path');
+const os = require('os');
 
-// Support writable /tmp directory for serverless (Vercel/AWS) or standard project root
+// Support writable temp directory for serverless (Vercel/AWS) or standard project root
 const dbPath = process.env.VERCEL || process.env.LAMBDA_TASK_ROOT
-  ? path.join('/tmp', 'hospital.db')
+  ? path.join(os.tmpdir(), 'hospital.db')
   : path.join(__dirname, '..', '..', 'hospital.db');
 
 const db = new DatabaseSync(dbPath);

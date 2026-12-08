@@ -170,7 +170,7 @@ exports.createDoctor = (req, res) => {
   try {
     const {
       name, department_id, specialty, qualification, experience_years,
-      fee, available_days, time_start, time_end, email, phone, avatar_url
+      fee, available_days, time_start, time_end, email, phone, avatar_url, opd_room
     } = req.body;
 
     if (!name || !department_id || !specialty || !qualification || !fee) {
@@ -180,28 +180,125 @@ exports.createDoctor = (req, res) => {
     const result = db.prepare(`
       INSERT INTO doctors (
         department_id, name, specialty, qualification, experience_years,
-        fee, rating, available_days, time_start, time_end, email, phone, avatar_url
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        fee, rating, available_days, time_start, time_end, email, phone, avatar_url, opd_room
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `).run(
       department_id,
-      name,
-      specialty,
-      qualification,
+      name.trim(),
+      specialty.trim(),
+      qualification.trim(),
       experience_years || 1,
       parseFloat(fee),
       4.8,
       available_days || 'Mon, Tue, Wed, Thu, Fri',
       time_start || '09:00',
       time_end || '17:00',
-      email || '',
-      phone || '',
-      avatar_url || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=300'
+      email ? email.trim() : '',
+      phone ? phone.trim() : '',
+      avatar_url || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=300',
+      opd_room ? opd_room.trim() : 'Block A - Room 110'
     );
 
     res.status(201).json({
       success: true,
       message: 'Doctor added successfully',
       data: { id: result.lastInsertRowid }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.updateDoctor = (req, res) => {
+  try {
+    const { id } = req.params;
+    const existing = db.prepare('SELECT * FROM doctors WHERE id = ?').get(id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Doctor not found' });
+    }
+
+    const {
+      name, department_id, specialty, qualification, experience_years,
+      fee, available_days, time_start, time_end, email, phone, opd_room
+    } = req.body;
+
+    db.prepare(`
+      UPDATE doctors SET
+        name = ?, department_id = ?, specialty = ?, qualification = ?,
+        experience_years = ?, fee = ?, available_days = ?, time_start = ?,
+        time_end = ?, email = ?, phone = ?, opd_room = ?
+      WHERE id = ?
+    `).run(
+      (name || existing.name).trim(),
+      department_id ? parseInt(department_id, 10) : existing.department_id,
+      (specialty || existing.specialty).trim(),
+      (qualification || existing.qualification).trim(),
+      experience_years !== undefined ? parseInt(experience_years, 10) : existing.experience_years,
+      fee !== undefined ? parseFloat(fee) : existing.fee,
+      (available_days || existing.available_days).trim(),
+      time_start || existing.time_start,
+      time_end || existing.time_end,
+      email !== undefined ? email.trim() : existing.email,
+      phone !== undefined ? phone.trim() : existing.phone,
+      opd_room !== undefined ? opd_room.trim() : (existing.opd_room || `Block A - Room ${100 + existing.id}`),
+      id
+    );
+
+    const updated = db.prepare(`
+      SELECT d.*, dept.name as department_name
+      FROM doctors d
+      JOIN departments dept ON d.department_id = dept.id
+      WHERE d.id = ?
+    `).get(id);
+
+    res.json({
+      success: true,
+      message: 'Doctor profile & schedule updated successfully',
+      data: updated
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.deleteDoctor = (req, res) => {
+  try {
+    const { id } = req.params;
+    const existing = db.prepare('SELECT id, name FROM doctors WHERE id = ?').get(id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Doctor not found' });
+    }
+
+    db.prepare('DELETE FROM doctors WHERE id = ?').run(id);
+    res.json({
+      success: true,
+      message: `${existing.name} removed from hospital directory`
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.createDepartment = (req, res) => {
+  try {
+    const { name, icon, description } = req.body;
+    if (!name || !name.trim()) {
+      return res.status(400).json({ success: false, message: 'Department name is required' });
+    }
+
+    const dup = db.prepare('SELECT id FROM departments WHERE LOWER(name) = LOWER(?)').get(name.trim());
+    if (dup) {
+      return res.status(409).json({ success: false, message: 'Department already exists' });
+    }
+
+    const result = db.prepare(
+      'INSERT INTO departments (name, icon, description) VALUES (?, ?, ?)'
+    ).run(name.trim(), icon || 'stethoscope', (description || 'Specialized clinical care unit').trim());
+
+    res.status(201).json({
+      success: true,
+      message: 'Department added successfully',
+      data: { id: result.lastInsertRowid, name: name.trim() }
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

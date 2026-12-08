@@ -231,6 +231,14 @@ exports.updateAppointmentStatus = (req, res) => {
 exports.cancelAppointment = (req, res) => {
   try {
     const { id } = req.params;
+    const isPatientPortal = req.query.source === 'patient' || req.headers['x-portal-source'] === 'patient';
+
+    if (isPatientPortal && getSettingValue('allow_patient_cancellation', 'true') !== 'true') {
+      return res.status(403).json({
+        success: false,
+        message: 'Self-service cancellation is currently disabled by hospital administration. Please contact the GH helpdesk.'
+      });
+    }
 
     const existing = db.prepare('SELECT id, status FROM appointments WHERE id = ?').get(id);
     if (!existing) {
