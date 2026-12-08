@@ -25,10 +25,12 @@ app.use(express.static(path.join(__dirname, 'public')));
 const doctorRoutes = require('./src/routes/doctorRoutes');
 const appointmentRoutes = require('./src/routes/appointmentRoutes');
 const statsRoutes = require('./src/routes/statsRoutes');
+const settingsRoutes = require('./src/routes/settingsRoutes');
 
 app.use('/api', doctorRoutes);
 app.use('/api', appointmentRoutes);
 app.use('/api', statsRoutes);
+app.use('/api', settingsRoutes);
 
 // Healthcheck
 app.get('/api/health', (req, res) => {

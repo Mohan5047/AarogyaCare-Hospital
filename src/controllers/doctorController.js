@@ -1,4 +1,5 @@
 const db = require('../config/database');
+const { getSettingValue } = require('./settingsController');
 
 // Helper to convert 24hr string "09:00" to minutes from midnight
 function timeToMinutes(tStr) {
@@ -6,14 +7,18 @@ function timeToMinutes(tStr) {
   return h * 60 + m;
 }
 
-// Helper to convert minutes from midnight to "09:00 AM" format
-function minutesToTimeStr(totalMinutes) {
+// Helper to convert minutes from midnight to "09:00 AM" or "09:00" format
+function minutesToTimeStr(totalMinutes, format = '12h') {
   const h24 = Math.floor(totalMinutes / 60);
   const m = totalMinutes % 60;
+  const mStr = m < 10 ? '0' + m : String(m);
+  if (format === '24h') {
+    const h24Str = h24 < 10 ? '0' + h24 : String(h24);
+    return `${h24Str}:${mStr}`;
+  }
   const ampm = h24 >= 12 ? 'PM' : 'AM';
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-  const mStr = m < 10 ? '0' + m : m;
-  const hStr = h12 < 10 ? '0' + h12 : h12;
+  const hStr = h12 < 10 ? '0' + h12 : String(h12);
   return `${hStr}:${mStr} ${ampm}`;
 }
 
@@ -122,13 +127,15 @@ exports.getDoctorSlots = (req, res) => {
       });
     }
 
-    // Generate 30 minute slots from time_start to time_end
+    // Generate slots dynamically using configured hospital slot_duration_minutes & time_format
+    const slotDuration = parseInt(getSettingValue('slot_duration_minutes', '30'), 10) || 30;
+    const timeFormat = getSettingValue('time_format', '12h');
     const startMins = timeToMinutes(doctor.time_start);
     const endMins = timeToMinutes(doctor.time_end);
     const generatedSlots = [];
 
-    for (let m = startMins; m + 30 <= endMins; m += 30) {
-      generatedSlots.push(minutesToTimeStr(m));
+    for (let m = startMins; m + slotDuration <= endMins; m += slotDuration) {
+      generatedSlots.push(minutesToTimeStr(m, timeFormat));
     }
 
     // Query existing booked slots for this doctor on this date

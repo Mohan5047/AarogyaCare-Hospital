@@ -1,6 +1,5 @@
 const { DatabaseSync } = require('node:sqlite');
 const path = require('path');
-const fs = require('fs');
 
 // Support writable /tmp directory for serverless (Vercel/AWS) or standard project root
 const dbPath = process.env.VERCEL || process.env.LAMBDA_TASK_ROOT
@@ -36,6 +35,7 @@ function initDatabase() {
       email TEXT,
       phone TEXT,
       avatar_url TEXT,
+      opd_room TEXT DEFAULT 'Block A - Room 101',
       FOREIGN KEY (department_id) REFERENCES departments(id) ON DELETE CASCADE
     );
 
@@ -48,7 +48,7 @@ function initDatabase() {
       patient_gender TEXT NOT NULL,
       patient_phone TEXT NOT NULL,
       patient_email TEXT NOT NULL,
-      patient_state TEXT DEFAULT 'Delhi',
+      patient_state TEXT DEFAULT 'Delhi (NCT)',
       appointment_date TEXT NOT NULL,
       appointment_time TEXT NOT NULL,
       symptoms TEXT,
@@ -57,13 +57,29 @@ function initDatabase() {
       FOREIGN KEY (doctor_id) REFERENCES doctors(id) ON DELETE CASCADE
     );
 
+    CREATE TABLE IF NOT EXISTS hospital_settings (
+      setting_key TEXT PRIMARY KEY,
+      setting_value TEXT NOT NULL,
+      category TEXT NOT NULL,
+      label TEXT NOT NULL,
+      description TEXT,
+      updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+    );
+
     CREATE INDEX IF NOT EXISTS idx_appointments_date_doc ON appointments (doctor_id, appointment_date);
     CREATE INDEX IF NOT EXISTS idx_appointments_phone ON appointments (patient_phone);
     CREATE INDEX IF NOT EXISTS idx_appointments_ref ON appointments (reference_no);
   `);
 
+  // Safe migrations for existing databases
   try {
-    db.exec("ALTER TABLE appointments ADD COLUMN patient_state TEXT DEFAULT 'Delhi';");
+    db.exec("ALTER TABLE appointments ADD COLUMN patient_state TEXT DEFAULT 'Delhi (NCT)';");
+  } catch (e) {
+    // Column already exists
+  }
+
+  try {
+    db.exec("ALTER TABLE doctors ADD COLUMN opd_room TEXT;");
   } catch (e) {
     // Column already exists
   }

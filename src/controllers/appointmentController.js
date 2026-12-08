@@ -1,4 +1,5 @@
 const db = require('../config/database');
+const { getSettingValue } = require('./settingsController');
 
 function generateReferenceNo() {
   const year = new Date().getFullYear();
@@ -8,6 +9,13 @@ function generateReferenceNo() {
 
 exports.createAppointment = (req, res) => {
   try {
+    if (getSettingValue('allow_bookings', 'true') !== 'true') {
+      return res.status(403).json({
+        success: false,
+        message: 'Online appointment booking is currently paused by hospital administration.'
+      });
+    }
+
     const {
       doctor_id,
       patient_name,
@@ -69,7 +77,8 @@ exports.createAppointment = (req, res) => {
       reference_no = generateReferenceNo();
     }
 
-    const patient_state = (req.body.patient_state || 'Delhi').trim();
+    const defaultState = getSettingValue('default_state', 'Delhi (NCT)');
+    const patient_state = (req.body.patient_state || defaultState).trim();
 
     const insertResult = db.prepare(`
       INSERT INTO appointments (
@@ -91,7 +100,7 @@ exports.createAppointment = (req, res) => {
     );
 
     const createdAppointment = db.prepare(`
-      SELECT a.*, d.name as doctor_name, d.specialty, d.fee, d.avatar_url, dept.name as department_name
+      SELECT a.*, d.name as doctor_name, d.specialty, d.fee, d.avatar_url, d.opd_room, dept.name as department_name
       FROM appointments a
       JOIN doctors d ON a.doctor_id = d.id
       JOIN departments dept ON d.department_id = dept.id
@@ -113,7 +122,7 @@ exports.getAppointments = (req, res) => {
     const { doctor_id, date, status, search } = req.query;
 
     let query = `
-      SELECT a.*, d.name as doctor_name, d.specialty, d.fee, dept.name as department_name
+      SELECT a.*, d.name as doctor_name, d.specialty, d.fee, d.opd_room, dept.name as department_name
       FROM appointments a
       JOIN doctors d ON a.doctor_id = d.id
       JOIN departments dept ON d.department_id = dept.id
@@ -167,7 +176,7 @@ exports.lookupAppointment = (req, res) => {
     const cleanTerm = searchTerm.trim();
 
     const appointments = db.prepare(`
-      SELECT a.*, d.name as doctor_name, d.specialty, d.fee, d.phone as doctor_phone, dept.name as department_name
+      SELECT a.*, d.name as doctor_name, d.specialty, d.fee, d.phone as doctor_phone, d.opd_room, dept.name as department_name
       FROM appointments a
       JOIN doctors d ON a.doctor_id = d.id
       JOIN departments dept ON d.department_id = dept.id

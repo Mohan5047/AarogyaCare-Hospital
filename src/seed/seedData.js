@@ -1,6 +1,32 @@
 const db = require('../config/database');
+const DEFAULT_SETTINGS = require('../config/defaultSettings');
+
+function ensureDefaultSettings() {
+  const insertSetting = db.prepare(`
+    INSERT OR IGNORE INTO hospital_settings (
+      setting_key, setting_value, category, label, description
+    ) VALUES (?, ?, ?, ?, ?)
+  `);
+
+  for (const s of DEFAULT_SETTINGS) {
+    insertSetting.run(s.setting_key, s.setting_value, s.category, s.label, s.description || '');
+  }
+}
 
 function seedData() {
+  ensureDefaultSettings();
+
+  // Backfill OPD room numbers on existing doctors only if unset
+  try {
+    db.exec(`
+      UPDATE doctors
+      SET opd_room = 'Block A - Room ' || (100 + id)
+      WHERE opd_room IS NULL OR opd_room = '';
+    `);
+  } catch (e) {
+    // Ignore if table not ready
+  }
+
   const deptCount = db.prepare('SELECT COUNT(*) as count FROM departments').get();
   if (deptCount.count > 0) {
     return; // Already seeded
@@ -169,17 +195,17 @@ function seedData() {
   const insertDoctor = db.prepare(`
     INSERT INTO doctors (
       department_id, name, specialty, qualification, experience_years, fee, rating,
-      available_days, time_start, time_end, email, phone, avatar_url
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      available_days, time_start, time_end, email, phone, avatar_url, opd_room
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
-  for (const doc of doctors) {
+  doctors.forEach((doc, index) => {
     insertDoctor.run(
       doc.department_id, doc.name, doc.specialty, doc.qualification, doc.experience_years,
       doc.fee, doc.rating, doc.available_days, doc.time_start, doc.time_end, doc.email,
-      doc.phone, doc.avatar_url
+      doc.phone, doc.avatar_url, `Block A - Room ${101 + index}`
     );
-  }
+  });
 
   // Seed realistic sample appointments with Indian patient names and details
   const today = new Date().toISOString().split('T')[0];
