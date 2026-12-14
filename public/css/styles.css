@@ -2055,3 +2055,35 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================================
+   COMPACT INTERFACE DENSITY MODE
+========================================================= */
+[data-density="compact"] .main-wrapper {
+  padding: 1.25rem 1.25rem 2.5rem 1.25rem;
+}
+
+[data-density="compact"] .hero {
+  padding: 2.2rem 2rem;
+  margin-bottom: 1.5rem;
+}
+
+[data-density="compact"] .stat-card,
+[data-density="compact"] .feature-card,
+[data-density="compact"] .settings-card,
+[data-density="compact"] .booking-form-card,
+[data-density="compact"] .booking-summary-card {
+  padding: 1.1rem;
+}
+
+[data-density="compact"] .data-table th,
+[data-density="compact"] .data-table td {
+  padding: 0.6rem 0.85rem;
+  font-size: 0.84rem;
+}
+
+[data-density="compact"] .doctor-header,
+[data-density="compact"] .doctor-body,
+[data-density="compact"] .doctor-footer {
+  padding: 0.95rem 1.1rem;
+}

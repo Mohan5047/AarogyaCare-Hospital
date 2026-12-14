@@ -107,9 +107,32 @@ function selectStateAndBook(stateName) {
   }, 100);
 }
 
+function populateStateSelect(selectId, selectedVal = 'Delhi (NCT)', includeEmpty = false) {
+  const select = document.getElementById(selectId);
+  if (!select) return;
+
+  let html = includeEmpty ? '<option value="">-- Choose Your State / UT --</option>' : '';
+  html += `<optgroup label="States (${INDIAN_STATES.length})">`;
+  INDIAN_STATES.forEach(st => {
+    html += `<option value="${st}" ${st === selectedVal ? 'selected' : ''}>${st}</option>`;
+  });
+  html += '</optgroup>';
+
+  html += `<optgroup label="Union Territories (${INDIAN_UTS.length})">`;
+  INDIAN_UTS.forEach(ut => {
+    html += `<option value="${ut}" ${ut === selectedVal ? 'selected' : ''}>${ut}</option>`;
+  });
+  html += '</optgroup>';
+
+  select.innerHTML = html;
+}
+
 function loadHomeStates() {
   const statesContainer = document.getElementById('home-states-pills');
   const utsContainer = document.getElementById('home-uts-pills');
+
+  populateStateSelect('patient-state', AppState?.settings?.default_state || 'Delhi (NCT)', true);
+  populateStateSelect('set-default-state', AppState?.settings?.default_state || 'Delhi (NCT)', false);
 
   if (statesContainer) {
     statesContainer.innerHTML = INDIAN_STATES.map(st => `

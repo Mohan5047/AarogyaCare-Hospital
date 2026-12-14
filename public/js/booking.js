@@ -116,8 +116,9 @@ async function onDepartmentChange(deptId) {
         docSelect.innerHTML = '<option value="">No doctors available in this department</option>';
         return;
       }
+      const cur = AppState?.settings?.currency_symbol || '₹';
       data.data.forEach(doc => {
-        docSelect.innerHTML += `<option value="${doc.id}">${doc.name} (${doc.specialty}) - ₹${doc.fee}</option>`;
+        docSelect.innerHTML += `<option value="${doc.id}">${doc.name} (${doc.specialty}) - ${cur}${doc.fee}</option>`;
       });
     }
   } catch (err) {
@@ -473,7 +474,7 @@ function renderDoctorCards(doctorsList) {
         </div>
       </div>
       <div class="doctor-footer">
-        <div class="doc-fee">₹${doc.fee} <span>/ visit</span></div>
+        <div class="doc-fee">${AppState?.settings?.currency_symbol || '₹'}${doc.fee} <span>/ visit</span></div>
         <button class="btn-book-doc" onclick="startBookingWithDoctor(${doc.id}, ${doc.department_id})">Book Visit</button>
       </div>
     </div>
