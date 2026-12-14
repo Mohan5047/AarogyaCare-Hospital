@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const db = require('./src/config/database');
 const seedData = require('./src/seed/seedData');
 
 // Initialize database schema and default records
@@ -15,8 +16,8 @@ const PORT = process.env.PORT || 5000;
 
 // Middlewares & Security/Cache Headers
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   if (req.path.startsWith('/api')) {
@@ -39,13 +40,25 @@ app.use('/api', appointmentRoutes);
 app.use('/api', statsRoutes);
 app.use('/api', settingsRoutes);
 
-// Healthcheck
+// Healthcheck with live database verification
 app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'healthy',
-    timestamp: new Date().toISOString(),
-    system: 'Hospital Appointment Booking System'
-  });
+  try {
+    db.prepare('SELECT 1 as ok').get();
+    res.json({
+      status: 'healthy',
+      database: 'connected',
+      uptimeSeconds: Math.round(process.uptime()),
+      environment: process.env.NODE_ENV || 'development',
+      timestamp: new Date().toISOString(),
+      system: 'AarogyaCare GH Appointment Booking System'
+    });
+  } catch (err) {
+    res.status(503).json({
+      status: 'unhealthy',
+      database: 'error',
+      message: err.message
+    });
+  }
 });
 
 // Explicit root route

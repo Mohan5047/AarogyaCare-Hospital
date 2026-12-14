@@ -1,10 +1,13 @@
 services:
   - type: web
     name: aarogyacare-hospital
-    env: node
+    runtime: node
     plan: free
     buildCommand: npm install
     startCommand: node server.js
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
         value: 22.14.0
+      - key: NODE_ENV
+        value: production
