@@ -95,6 +95,12 @@ exports.updateSettings = (req, res) => {
       if (key === 'language_mode' && val !== 'English Only') {
         return res.status(400).json({ success: false, message: 'Language mode must remain English Only per system policy.' });
       }
+      if (key === 'time_format' && !['12h', '24h'].includes(val)) {
+        return res.status(400).json({ success: false, message: 'Time format must be 12h or 24h.' });
+      }
+      if (key === 'ui_density' && !['comfortable', 'compact'].includes(val)) {
+        return res.status(400).json({ success: false, message: 'UI density must be comfortable or compact.' });
+      }
     }
 
     const updateStmt = db.prepare(`

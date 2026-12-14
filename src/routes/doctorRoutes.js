@@ -5,6 +5,8 @@ const doctorController = require('../controllers/doctorController');
 // Departments
 router.get('/departments', doctorController.getDepartments);
 router.post('/departments', doctorController.createDepartment);
+router.put('/departments/:id', doctorController.updateDepartment);
+router.delete('/departments/:id', doctorController.deleteDepartment);
 
 // Doctors
 router.get('/doctors', doctorController.getDoctors);

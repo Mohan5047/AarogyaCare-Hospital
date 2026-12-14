@@ -103,6 +103,24 @@ exports.getDoctorSlots = (req, res) => {
       return res.status(404).json({ success: false, message: 'Doctor not found' });
     }
 
+    // Validate date is within configured advance booking window
+    const advanceDays = parseInt(getSettingValue('advance_booking_days', '30'), 10) || 30;
+    const todayStr = new Date().toISOString().split('T')[0];
+    const maxDateStr = new Date(Date.now() + advanceDays * 86400000).toISOString().split('T')[0];
+    if (date < todayStr || date > maxDateStr) {
+      return res.json({
+        success: true,
+        data: {
+          doctor_id: doctor.id,
+          date,
+          day_of_week: '',
+          is_working_day: false,
+          message: `Date ${date} is outside the active booking window (${todayStr} to ${maxDateStr}).`,
+          slots: []
+        }
+      });
+    }
+
     // Check if the doctor is available on this day of week
     const targetDate = new Date(date + 'T00:00:00');
     const daysMap = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -299,6 +317,64 @@ exports.createDepartment = (req, res) => {
       success: true,
       message: 'Department added successfully',
       data: { id: result.lastInsertRowid, name: name.trim() }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.updateDepartment = (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, icon, description } = req.body;
+    const existing = db.prepare('SELECT * FROM departments WHERE id = ?').get(id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Department not found' });
+    }
+    if (name && name.trim().toLowerCase() !== existing.name.toLowerCase()) {
+      const dup = db.prepare('SELECT id FROM departments WHERE LOWER(name) = LOWER(?) AND id != ?').get(name.trim(), id);
+      if (dup) {
+        return res.status(409).json({ success: false, message: 'Another department already uses this name' });
+      }
+    }
+
+    db.prepare('UPDATE departments SET name = ?, icon = ?, description = ? WHERE id = ?').run(
+      (name || existing.name).trim(),
+      icon || existing.icon || 'stethoscope',
+      description !== undefined ? description.trim() : existing.description,
+      id
+    );
+
+    const updated = db.prepare('SELECT * FROM departments WHERE id = ?').get(id);
+    res.json({
+      success: true,
+      message: 'Department updated successfully',
+      data: updated
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.deleteDepartment = (req, res) => {
+  try {
+    const { id } = req.params;
+    const existing = db.prepare('SELECT id, name FROM departments WHERE id = ?').get(id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Department not found' });
+    }
+    const docCount = db.prepare('SELECT COUNT(*) as count FROM doctors WHERE department_id = ?').get(id).count;
+    if (docCount > 0) {
+      return res.status(409).json({
+        success: false,
+        message: `Cannot remove "${existing.name}" while ${docCount} doctor(s) are assigned to it. Reassign or remove those doctors first.`
+      });
+    }
+
+    db.prepare('DELETE FROM departments WHERE id = ?').run(id);
+    res.json({
+      success: true,
+      message: `Department "${existing.name}" deleted successfully`
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });

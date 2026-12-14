@@ -37,6 +37,34 @@ const DEFAULT_SETTINGS = [
     description: 'Main headline displayed on the landing page'
   },
   {
+    setting_key: 'hero_subtitle',
+    setting_value: 'Skip long GH OPD queues. Consult India\'s leading medical specialists from premier medical institutes (AIIMS, CMC, NIMHANS, PGIMER) at AarogyaCare Government & General Hospital (GH) with live slot availability, instant confirmation slips, and smart tracking.',
+    category: 'branding',
+    label: 'Home Hero Subtitle',
+    description: 'Descriptive overview text below the hero headline'
+  },
+  {
+    setting_key: 'accreditation_text',
+    setting_value: 'NABH Accredited • Ayushman Bharat PM-JAY Partner',
+    category: 'branding',
+    label: 'Accreditation & Certifications',
+    description: 'Hospital accreditation strip displayed in the top bar'
+  },
+  {
+    setting_key: 'emergency_banner_title',
+    setting_value: '24x7 Emergency Trauma & Ambulance Service',
+    category: 'branding',
+    label: 'Emergency Banner Title',
+    description: 'Headline inside the Home page trauma & ambulance banner'
+  },
+  {
+    setting_key: 'emergency_banner_desc',
+    setting_value: 'Immediate medical dispatch, ICUs, and 24-hour casualty support across all District GH medical centers in India.',
+    category: 'branding',
+    label: 'Emergency Banner Description',
+    description: 'Support copy inside the Home page emergency banner'
+  },
+  {
     setting_key: 'campus_address',
     setting_value: 'District GH Medical Campus, India',
     category: 'branding',
@@ -151,6 +179,20 @@ const DEFAULT_SETTINGS = [
     category: 'localization',
     label: 'Light Green Theme Preset',
     description: 'Choose between Medical Emerald, Clinical Teal-Green, or Herbal Sage palettes'
+  },
+  {
+    setting_key: 'ui_density',
+    setting_value: 'comfortable',
+    category: 'localization',
+    label: 'Interface Spacing Density',
+    description: 'Comfortable standard layout or compact high-density tables and cards'
+  },
+  {
+    setting_key: 'auto_refresh_admin',
+    setting_value: 'true',
+    category: 'portal',
+    label: 'Auto-Refresh Admin Console (30s)',
+    description: 'Automatically sync live appointment statistics and roster every 30 seconds'
   },
   {
     setting_key: 'show_splash_screen',

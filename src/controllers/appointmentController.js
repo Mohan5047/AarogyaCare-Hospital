@@ -45,6 +45,28 @@ exports.createAppointment = (req, res) => {
       });
     }
 
+    // Enforce strict 10-digit Indian mobile validation if configured
+    if (getSettingValue('strict_indian_phone', 'true') === 'true') {
+      const cleanPhone = String(patient_phone).trim();
+      if (!/^[0-9]{10}$/.test(cleanPhone)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Please enter a valid 10-digit Indian mobile number.'
+        });
+      }
+    }
+
+    // Enforce configured advance_booking_days window
+    const advanceDays = parseInt(getSettingValue('advance_booking_days', '30'), 10) || 30;
+    const todayStr = new Date().toISOString().split('T')[0];
+    const maxDateStr = new Date(Date.now() + advanceDays * 86400000).toISOString().split('T')[0];
+    if (appointment_date < todayStr || appointment_date > maxDateStr) {
+      return res.status(400).json({
+        success: false,
+        message: `Appointments can only be booked between ${todayStr} and ${maxDateStr} (${advanceDays}-day window).`
+      });
+    }
+
     // Verify doctor exists
     const doctor = db.prepare(`
       SELECT d.*, dept.name as department_name
@@ -250,6 +272,62 @@ exports.cancelAppointment = (req, res) => {
     res.json({
       success: true,
       message: 'Appointment has been cancelled successfully.'
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.updateAppointment = (req, res) => {
+  try {
+    const { id } = req.params;
+    const existing = db.prepare('SELECT * FROM appointments WHERE id = ?').get(id);
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Appointment not found' });
+    }
+
+    const nextDoctorId = req.body.doctor_id ? parseInt(req.body.doctor_id, 10) : existing.doctor_id;
+    const nextDate = req.body.appointment_date || existing.appointment_date;
+    const nextTime = req.body.appointment_time || existing.appointment_time;
+    const nextState = req.body.patient_state !== undefined ? req.body.patient_state.trim() : existing.patient_state;
+    const nextSymptoms = req.body.symptoms !== undefined ? req.body.symptoms.trim() : existing.symptoms;
+
+    // Collision check if doctor/date/time changed
+    if (
+      nextDoctorId !== existing.doctor_id ||
+      nextDate !== existing.appointment_date ||
+      nextTime !== existing.appointment_time
+    ) {
+      const collision = db.prepare(`
+        SELECT id FROM appointments
+        WHERE doctor_id = ? AND appointment_date = ? AND appointment_time = ? AND status != 'Cancelled' AND id != ?
+      `).get(nextDoctorId, nextDate, nextTime, id);
+      if (collision) {
+        return res.status(409).json({
+          success: false,
+          message: `The slot ${nextTime} on ${nextDate} is already reserved for another patient.`
+        });
+      }
+    }
+
+    db.prepare(`
+      UPDATE appointments
+      SET doctor_id = ?, appointment_date = ?, appointment_time = ?, patient_state = ?, symptoms = ?
+      WHERE id = ?
+    `).run(nextDoctorId, nextDate, nextTime, nextState, nextSymptoms, id);
+
+    const updated = db.prepare(`
+      SELECT a.*, d.name as doctor_name, d.specialty, d.fee, d.opd_room, dept.name as department_name
+      FROM appointments a
+      JOIN doctors d ON a.doctor_id = d.id
+      JOIN departments dept ON d.department_id = dept.id
+      WHERE a.id = ?
+    `).get(id);
+
+    res.json({
+      success: true,
+      message: 'Appointment rescheduled & updated successfully.',
+      data: updated
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
