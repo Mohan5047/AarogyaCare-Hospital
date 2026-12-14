@@ -17,12 +17,12 @@
     <div class="top-info-container">
       <div class="top-info-left">
         <span class="top-emergency-badge">🚨 EMERGENCY</span>
-        <span class="top-info-item">National Ambulance: <a href="tel:108">108</a> / <a href="tel:112">112</a></span>
+        <span class="top-info-item">National Ambulance: <span id="top-ambulance-links"><a href="tel:108">108</a> / <a href="tel:112">112</a></span></span>
         <span class="top-info-item">GH Casualty Desk: <a id="top-casualty-link" href="tel:1800112999">1800-112-999</a></span>
       </div>
       <div class="top-info-right">
         <span class="top-info-item" id="top-opd-timings">⏰ OPD Timings: Mon – Sat (8:00 AM – 8:00 PM)</span>
-        <span class="top-info-item">🏛️ NABH Accredited • Ayushman Bharat PM-JAY Partner</span>
+        <span class="top-info-item" id="top-accreditation-text">🏛️ NABH Accredited • Ayushman Bharat PM-JAY Partner</span>
       </div>
     </div>
   </div>
@@ -37,8 +37,8 @@
         <text x="36" y="14.5" font-size="6.5" font-weight="900" fill="#064e3b" text-anchor="middle" font-family="sans-serif">GH</text>
       </svg>
     </div>
-    <h1 class="splash-title">AarogyaCare <span style="background: var(--primary); color: white; padding: 0.2rem 0.6rem; border-radius: 8px; font-size: 1.5rem; vertical-align: middle;">GH</span></h1>
-    <p style="font-size: 1.15rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 0.35rem;">
+    <h1 class="splash-title" id="splash-brand-title">AarogyaCare <span style="background: var(--primary); color: white; padding: 0.2rem 0.6rem; border-radius: 8px; font-size: 1.5rem; vertical-align: middle;">GH</span></h1>
+    <p id="splash-brand-subtitle" style="font-size: 1.15rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 0.35rem;">
       Government & General Hospital (GH)
     </p>
     <div class="splash-badge">🇮🇳 Premier District GH & Multispeciality Healthcare • India</div>
@@ -89,7 +89,7 @@
       <div class="hero">
         <div class="hero-badge" id="hero-badge-text">🏥 Verified District GH Medical Network Across India</div>
         <h1 class="hero-title" id="hero-title-text">Book Doctor Consultations at AarogyaCare GH</h1>
-        <p class="hero-subtitle">
+        <p class="hero-subtitle" id="hero-subtitle-text">
           Skip long GH OPD queues. Consult India's leading medical specialists from premier medical institutes (AIIMS, CMC, NIMHANS, PGIMER) at AarogyaCare Government & General Hospital (GH) with live slot availability, instant confirmation slips, and smart tracking.
         </p>
 
@@ -252,9 +252,9 @@
         <div>
           <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem;">
             <span style="font-size: 1.5rem;">🚑</span>
-            <strong style="font-size: 1.22rem; letter-spacing: -0.01em;">24x7 Emergency Trauma & Ambulance Service</strong>
+            <strong id="home-emergency-title" style="font-size: 1.22rem; letter-spacing: -0.01em;">24x7 Emergency Trauma & Ambulance Service</strong>
           </div>
-          <p style="font-size: 0.9rem; opacity: 0.92; margin: 0; max-width: 650px;">
+          <p id="home-emergency-desc" style="font-size: 0.9rem; opacity: 0.92; margin: 0; max-width: 650px;">
             Immediate medical dispatch, ICUs, and 24-hour casualty support across all District GH medical centers in India.
           </p>
         </div>
@@ -704,7 +704,7 @@
                 <th>Patient</th>
                 <th>Doctor / Specialty</th>
                 <th>Date & Slot</th>
-                <th>Fee (₹)</th>
+                <th id="adm-fee-header">Fee (₹)</th>
                 <th>Status</th>
                 <th>Actions</th>
               </tr>
@@ -726,7 +726,7 @@
                 <th>Department & Specialty</th>
                 <th>OPD Room</th>
                 <th>Schedule & Hours</th>
-                <th>Fee (₹)</th>
+                <th id="adm-doc-fee-header">Fee (₹)</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -747,6 +747,7 @@
                 <th>Department Name</th>
                 <th>Clinical Scope</th>
                 <th>Assigned Specialists</th>
+                <th>Actions</th>
               </tr>
             </thead>
             <tbody id="admin-departments-tbody">
@@ -813,6 +814,27 @@
           <div class="form-group" style="margin-bottom:0;">
             <label class="form-label" for="set-hero-title">Home Hero Headline</label>
             <input type="text" id="set-hero-title" class="form-input">
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="set-hero-subtitle">Home Hero Subtitle</label>
+            <textarea id="set-hero-subtitle" class="form-textarea" rows="2"></textarea>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="set-accreditation-text">Accreditation Badges Text</label>
+            <input type="text" id="set-accreditation-text" class="form-input" placeholder="NABH Accredited • Ayushman Bharat PM-JAY Partner">
+          </div>
+
+          <div class="form-row">
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="set-emergency-title">Emergency Banner Title</label>
+              <input type="text" id="set-emergency-title" class="form-input">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="set-emergency-desc">Emergency Banner Description</label>
+              <input type="text" id="set-emergency-desc" class="form-input">
+            </div>
           </div>
 
           <div class="form-row">
@@ -995,13 +1017,21 @@
               <input type="text" id="set-language-mode" class="form-input" value="English Only" readonly>
             </div>
             <div class="form-group" style="margin-bottom:0;">
-              <label class="form-label" for="set-splash-duration">Startup Splash Duration</label>
-              <select id="set-splash-duration" class="form-select">
-                <option value="1000">Fast (1.0s)</option>
-                <option value="1800">Standard (1.8s)</option>
-                <option value="2500">Showcase (2.5s)</option>
+              <label class="form-label" for="set-ui-density">Interface Spacing Density</label>
+              <select id="set-ui-density" class="form-select">
+                <option value="comfortable">Comfortable (Standard)</option>
+                <option value="compact">Compact (High Density)</option>
               </select>
             </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="set-splash-duration">Startup Splash Duration</label>
+            <select id="set-splash-duration" class="form-select">
+              <option value="1000">Fast (1.0s)</option>
+              <option value="1800">Standard (1.8s)</option>
+              <option value="2500">Showcase (2.5s)</option>
+            </select>
           </div>
 
           <div>
@@ -1091,6 +1121,17 @@
             </div>
             <label class="toggle-switch">
               <input type="checkbox" id="set-slip-barcode" checked>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="settings-toggle-row">
+            <div class="settings-toggle-info">
+              <strong>Auto-Refresh GH Admin Console (Every 30s)</strong>
+              <small>Keep live KPI stats and booking roster synced automatically</small>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="set-auto-refresh-admin" checked>
               <span class="toggle-slider"></span>
             </label>
           </div>
@@ -1207,7 +1248,7 @@
                 <circle cx="36" cy="12" r="5.5" fill="#34d399"/>
                 <text x="36" y="14.5" font-size="6.5" font-weight="900" fill="#064e3b" text-anchor="middle" font-family="sans-serif">GH</text>
               </svg>
-              <h2 style="color: var(--primary-dark); font-size: 1.35rem; font-weight: 800; margin: 0;">AarogyaCare GH Medical Center</h2>
+              <h2 id="receipt-hospital-title" style="color: var(--primary-dark); font-size: 1.35rem; font-weight: 800; margin: 0;">AarogyaCare GH Medical Center</h2>
             </div>
             <p style="font-size: 0.82rem; color: var(--text-muted);">Official GH Consultation Booking Slip • National Healthcare Services, India</p>
             <div class="receipt-barcode" id="receipt-barcode">||| | |||| | ||||| || | |||</div>
@@ -1460,6 +1501,69 @@
         <div class="modal-footer">
           <button type="button" class="filter-pill" onclick="closeAddDepartmentModal()">Cancel</button>
           <button type="submit" class="btn-hero">Create Department</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== EDIT DEPARTMENT MODAL ==================== -->
+  <div class="modal-overlay" id="edit-dept-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>✏️ Edit Medical Department</h3>
+        <button class="modal-close" onclick="closeEditDepartmentModal()">&times;</button>
+      </div>
+      <form id="edit-dept-form" onsubmit="submitEditDepartment(event)">
+        <input type="hidden" id="edit-dept-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="edit-dept-name">Department Name <span class="req">*</span></label>
+            <input type="text" id="edit-dept-name" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="edit-dept-desc">Clinical Scope & Services</label>
+            <textarea id="edit-dept-desc" class="form-textarea" rows="3"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="filter-pill" onclick="closeEditDepartmentModal()">Cancel</button>
+          <button type="submit" class="btn-hero">Save Department</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== RESCHEDULE APPOINTMENT MODAL ==================== -->
+  <div class="modal-overlay" id="reschedule-appt-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>📅 Reschedule / Edit Appointment</h3>
+        <button class="modal-close" onclick="closeRescheduleModal()">&times;</button>
+      </div>
+      <form id="reschedule-appt-form" onsubmit="submitRescheduleAppointment(event)">
+        <input type="hidden" id="resched-appt-id">
+        <div class="modal-body">
+          <div style="background: var(--primary-light); border: 1px solid var(--border); padding: 0.75rem 1rem; border-radius: var(--radius-sm); margin-bottom: 1.2rem; font-weight: 700; color: var(--primary-dark);" id="resched-appt-ref">
+            APT-2026-0000
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="resched-date">New Date <span class="req">*</span></label>
+              <input type="date" id="resched-date" class="form-input" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="resched-time">Time Slot <span class="req">*</span></label>
+              <input type="text" id="resched-time" class="form-input" placeholder="e.g. 10:30 AM or 14:30" required>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="resched-symptoms">Symptoms / Clinical Notes</label>
+            <textarea id="resched-symptoms" class="form-textarea" rows="3"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="filter-pill" onclick="closeRescheduleModal()">Cancel</button>
+          <button type="submit" class="btn-hero">Update Appointment</button>
         </div>
       </form>
     </div>

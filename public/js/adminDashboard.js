@@ -7,6 +7,9 @@ let adminFilters = {
 };
 
 let adminDoctorsCache = [];
+let adminDepartmentsCache = [];
+let adminAppointmentsCache = [];
+let adminRefreshTimer = null;
 
 async function loadAdminDashboard() {
   await Promise.all([
@@ -15,6 +18,21 @@ async function loadAdminDashboard() {
     loadAdminDoctorsTable(),
     loadAdminDepartmentsTable()
   ]);
+}
+
+function configureAdminAutoRefresh(enabled) {
+  if (adminRefreshTimer) {
+    clearInterval(adminRefreshTimer);
+    adminRefreshTimer = null;
+  }
+  if (enabled) {
+    adminRefreshTimer = setInterval(() => {
+      if (AppState.activeTab === 'admin') {
+        loadAdminStats();
+        loadAdminAppointments();
+      }
+    }, 30000);
+  }
 }
 
 function switchAdminSubtab(subtab) {
@@ -33,11 +51,12 @@ async function loadAdminStats() {
     const data = await res.json();
     if (data.success) {
       const s = data.data;
+      const currency = AppState?.settings?.currency_symbol || '₹';
       document.getElementById('adm-total-appts').textContent = s.totalAppointments || 0;
       document.getElementById('adm-today-appts').textContent = s.todayAppointments || 0;
       document.getElementById('adm-confirmed-appts').textContent = s.confirmedAppointments || 0;
       document.getElementById('adm-completed-appts').textContent = s.completedAppointments || 0;
-      document.getElementById('adm-revenue').textContent = `₹${(s.totalRevenue || 0).toLocaleString('en-IN')}`;
+      document.getElementById('adm-revenue').textContent = `${currency}${(s.totalRevenue || 0).toLocaleString('en-IN')}`;
     }
   } catch (err) {
     console.error('Failed to load admin stats:', err);
@@ -59,9 +78,13 @@ async function loadAdminAppointments() {
     const data = await res.json();
 
     if (!data.success || !data.data || data.data.length === 0) {
+      adminAppointmentsCache = [];
       tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">No appointment records matching criteria.</td></tr>';
       return;
     }
+
+    adminAppointmentsCache = data.data;
+    const currency = AppState?.settings?.currency_symbol || '₹';
 
     tbody.innerHTML = data.data.map(appt => {
       let statusColor = '#065f46';
@@ -88,7 +111,7 @@ async function loadAdminAppointments() {
             <div style="font-size: 0.82rem; color: var(--secondary); font-weight: 600;">⏰ ${appt.appointment_time}</div>
           </td>
           <td>
-            <strong>₹${appt.fee}</strong>
+            <strong>${currency}${appt.fee}</strong>
           </td>
           <td>
             <select
@@ -102,14 +125,23 @@ async function loadAdminAppointments() {
             </select>
           </td>
           <td>
-            <button
-              class="btn-cancel-appt"
-              style="padding: 0.25rem 0.6rem; font-size: 0.78rem;"
-              onclick="adminCancelAppointment(${appt.id})"
-              ${appt.status === 'Cancelled' ? 'disabled style="opacity: 0.4; cursor: not-allowed;"' : ''}
-            >
-              Cancel
-            </button>
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+              <button
+                class="btn-table-edit"
+                onclick="openRescheduleModal(${appt.id})"
+                title="Reschedule date/slot or update notes"
+              >
+                📅 Edit
+              </button>
+              <button
+                class="btn-cancel-appt"
+                style="padding: 0.25rem 0.6rem; font-size: 0.78rem;"
+                onclick="adminCancelAppointment(${appt.id})"
+                ${appt.status === 'Cancelled' ? 'disabled style="opacity: 0.4; cursor: not-allowed;"' : ''}
+              >
+                Cancel
+              </button>
+            </div>
           </td>
         </tr>
       `;
@@ -477,16 +509,134 @@ async function loadAdminDepartmentsTable() {
     if (!data.success) return;
 
     AppState.departments = data.data || [];
+    adminDepartmentsCache = AppState.departments;
     tbody.innerHTML = AppState.departments.map(dept => `
       <tr>
         <td><strong>#${dept.id}</strong></td>
         <td><strong style="color: var(--primary-dark);">${dept.name}</strong></td>
         <td><small style="color: var(--text-muted);">${dept.description || ''}</small></td>
         <td><span class="status-badge status-confirmed">${dept.doctor_count || 0} Doctors</span></td>
+        <td>
+          <div style="display:flex; gap:0.45rem;">
+            <button class="btn-table-edit" onclick="openEditDepartmentModal(${dept.id})">✏️ Edit</button>
+            <button class="btn-cancel-appt" style="padding:0.25rem 0.6rem; font-size:0.78rem;" onclick="deleteDepartmentRecord(${dept.id}, '${dept.name.replace(/'/g, "\\'")}')">Delete</button>
+          </div>
+        </td>
       </tr>
     `).join('');
   } catch (err) {
-    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:var(--danger); padding:2rem;">Failed to load departments.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:var(--danger); padding:2rem;">Failed to load departments.</td></tr>';
+  }
+}
+
+function openEditDepartmentModal(deptId) {
+  const dept = adminDepartmentsCache.find(d => d.id === deptId);
+  if (!dept) {
+    showToast('Department record not found', 'error');
+    return;
+  }
+  document.getElementById('edit-dept-id').value = dept.id;
+  document.getElementById('edit-dept-name').value = dept.name;
+  document.getElementById('edit-dept-desc').value = dept.description || '';
+  document.getElementById('edit-dept-modal').classList.add('active');
+}
+
+function closeEditDepartmentModal() {
+  document.getElementById('edit-dept-modal').classList.remove('active');
+}
+
+async function submitEditDepartment(e) {
+  e.preventDefault();
+  const id = document.getElementById('edit-dept-id').value;
+  const name = document.getElementById('edit-dept-name').value.trim();
+  const description = document.getElementById('edit-dept-desc').value.trim();
+
+  try {
+    const res = await fetch(`/api/departments/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, description })
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast('Department updated successfully!', 'success');
+      closeEditDepartmentModal();
+      loadAdminDepartmentsTable();
+      loadAdminDoctorsTable();
+      loadDoctorsView();
+    } else {
+      showToast(data.message || 'Failed to update department', 'error');
+    }
+  } catch (err) {
+    showToast('Network error while updating department', 'error');
+  }
+}
+
+async function deleteDepartmentRecord(id, name) {
+  if (!confirm(`Delete department "${name}"? Only departments with zero assigned doctors can be removed.`)) {
+    return;
+  }
+  try {
+    const res = await fetch(`/api/departments/${id}`, { method: 'DELETE' });
+    const data = await res.json();
+    if (data.success) {
+      showToast(data.message || 'Department deleted', 'info');
+      loadAdminStats();
+      loadAdminDepartmentsTable();
+      loadDoctorsView();
+    } else {
+      showToast(data.message || 'Cannot delete department', 'error');
+    }
+  } catch (err) {
+    showToast('Network error while deleting department', 'error');
+  }
+}
+
+// ==================== RESCHEDULE / EDIT APPOINTMENT ====================
+function openRescheduleModal(apptId) {
+  const appt = adminAppointmentsCache.find(a => a.id === apptId);
+  if (!appt) {
+    showToast('Appointment record not found', 'error');
+    return;
+  }
+  document.getElementById('resched-appt-id').value = appt.id;
+  document.getElementById('resched-appt-ref').textContent = `${appt.reference_no} • ${appt.patient_name}`;
+  document.getElementById('resched-date').value = appt.appointment_date;
+  document.getElementById('resched-time').value = appt.appointment_time;
+  document.getElementById('resched-symptoms').value = appt.symptoms || '';
+  document.getElementById('reschedule-appt-modal').classList.add('active');
+}
+
+function closeRescheduleModal() {
+  document.getElementById('reschedule-appt-modal').classList.remove('active');
+}
+
+async function submitRescheduleAppointment(e) {
+  e.preventDefault();
+  const id = document.getElementById('resched-appt-id').value;
+  const payload = {
+    appointment_date: document.getElementById('resched-date').value,
+    appointment_time: document.getElementById('resched-time').value.trim(),
+    symptoms: document.getElementById('resched-symptoms').value.trim()
+  };
+
+  try {
+    const res = await fetch(`/api/appointments/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast('Appointment rescheduled successfully!', 'success');
+      closeRescheduleModal();
+      loadAdminStats();
+      loadAdminAppointments();
+    } else {
+      showToast(data.message || 'Failed to reschedule appointment', 'error');
+    }
+  } catch (err) {
+    showToast('Network error while rescheduling appointment', 'error');
   }
 }
 
